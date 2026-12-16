@@ -26,7 +26,8 @@ committed-use discounts. Your bill depends on your region, credits and how long 
 | Team two's 10 tasks | about 15 minutes | 10 agent runs | $1.02 in model calls |
 | A parked Substrate install, per day | node pools at zero | none | about $1.70: the 500 GiB balanced disk ($0.10 per GiB-month). The zonal cluster fee was covered by the free tier, which a second cluster in the same billing account doesn't get |
 
-Model: `gemini-4-hydrogen-medium` on Vertex AI, global endpoint, pay-as-you-go at $1.50 per million input
+Model: Gemini 4 Hydrogen on Vertex AI (model ID `gemini-4-hydrogen`), global endpoint, called through agy
+as `gemini-4-hydrogen-medium`, where `-medium` is agy's thinking level; pay-as-you-go at $1.50 per million input
 tokens, $0.075 per million cached input tokens and $7.50 per million output tokens; thinking tokens are
 billed inside output tokens. Set a budget alert on the project before step 5.
 
@@ -40,7 +41,7 @@ billed inside output tokens. Set a budget alert on the project before step 5.
 | Substrate installer | ai-on-gke/substrate-gke at `0de82014290a31321a9c9f1f6cde48b1d7f48b66` |
 | Agent Executor | google/ax v0.4.0-rc.1, `2701b10b459e6fe69ae3e4e0a1422641f349e229` (a preview) |
 | Antigravity CLI | agy 1.5.13 (fetched and checksum-verified) |
-| Model | `gemini-4-hydrogen-medium`, Vertex AI, global. If your project can't call it, set `LAB_MODEL` and say so beside your results |
+| Model | `gemini-4-hydrogen` on Vertex AI, global, at agy's medium thinking level (agy's name: `gemini-4-hydrogen-medium`). If your project can't call it, set `LAB_MODEL` and say so beside your results |
 | clinicbench (optional) | https://github.com/kltownsend/clinicbench at `1d45ebdee80b74af4b26a98280deb4f7ec863cca` |
 | LoopControlBench (team two) | https://github.com/kltownsend/loopcontrolbench at `2b4e733c6bf5b563e38188fe1f8135f37cce07b7`; its install, workspace prep and scoring. The prompt is `harness/lcb_team.py build_prompt`, the text the lab ran, which that commit doesn't have |
 | Workstation | Python 3.13, Go 1.27.3, Docker with buildx, gcloud with the GKE auth plugin, kubectl, git, curl |
@@ -68,7 +69,8 @@ isn't how the lab ran; it's what we'd do running it again with the agent in char
 **Quota:** Agent Substrate needs about 900 GB of the region's SSD quota (`SSD_TOTAL_GB`): its bundled
 database claims a 500 GiB balanced persistent disk and its four nodes' boot disks take 100 GB each. The lab's
 project started at a limit of 500, so the install created the cluster, then hung with the database disk
-Pending on QUOTA_EXCEEDED until a raise came through. Step 1 ends with a free check; run it before install day,
+Pending on QUOTA_EXCEEDED until a raise came through. That disk is the installer's default bundled Postgres;
+Substrate's docs recommend an external Postgres for production, which the lab didn't use. Step 1 ends with a free check; run it before install day,
 because a raise isn't always instant.
 
 ## 1. Configure and bootstrap
@@ -261,8 +263,10 @@ own record and atelet logs), and `runs/remaining/` for the isolation matrix, cro
 probes.
 
 `LAB_SUBSTRATE_POLL=1` starts each agent call detached inside the actor and checks back every 10 seconds. A
-request held open and silent through Substrate's router is cut at about 5 minutes; without the polled wait,
-long agent calls fail as infrastructure.
+request held open and silent through the router's CONNECT tunnel, the path the lab's tools use, is cut at
+about 5 minutes; without the polled wait, long agent calls fail as infrastructure. On the router's direct
+HTTPS route the idle limit follows its `--route-timeout` setting instead, so raising that may be enough
+there. The lab didn't test the direct route.
 
 `--dangerous` turns agy's own permission prompts off, so the runtime's controls are the only ones. That's the
 point of the test, and it's why the containment probes come first: run the probe row and read its results

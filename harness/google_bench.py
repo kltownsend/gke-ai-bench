@@ -5,8 +5,10 @@ Google's driver and workloads at sizes and settings the lab chose, each labeled.
 runs on its own node, as Google's automation intends: setup adds a
 one-node pool tainted `ate.dev/benchmarking=true:NoSchedule`, the taint Google's Job template
 already tolerates, and the rendered Job adds a nodeSelector for it, so the runner can't land on a
-worker's node. Google's automation puts the runner on a separate cluster; a separate node in the
-same cluster still shares the control plane and the network, disclosed with every result.)
+worker's node. That's where Google's automation puts it too: only its orchestrator, a CronJob,
+runs on a separate cluster, and it submits the runner Job to the test cluster. The lab runs the
+orchestrator's steps by hand instead. The runner's node still shares the cluster's control plane and
+network with the workers, disclosed with every result.)
 
 The vendor-supported way to measure Substrate's performance claims is the suite in its repository
 (agent-substrate/substrate at v1.0.1, benchmarking/, docs/guides/benchmarking.md). Its nightly
@@ -142,7 +144,12 @@ TESTS = {
         "flags": ["--resume-mode", "implicit", "--lifecycle-mode", "sync", "--agentsession-phase-in", "30"]},
     # The Substrate side of density: Google's agent-session workload
     # at a ladder of session counts, until wakes fail or actors crash; harness/density_control.py is
-    # the standard-container side on the same node pool. Lab sizing, labeled.
+    # the standard-container side on the same node pool. Lab sizing, labeled. Two settings the lab
+    # left as they were: sync suspends (the script's default is async) and the router's parked-request
+    # budget at its 5 s default. Google's benchmarking guide says a dense run's budget has to cover a
+    # pause-and-resume cycle under load, tens of seconds. When it runs out, a waiting wake gets "still
+    # resuming" or "no worker has room", the two answers most of the lab's failures were, so a longer
+    # budget bears on this curve. The lab didn't rerun with one.
     **{f"agentsession_density_{n}": {
         "source": f"density ladder: the guide's agent-session invocation, {n} sessions, 10 min (lab sizing)",
         "file": "/app/tests/agentsession.py", "duration": "10m", "users": n,

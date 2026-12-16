@@ -493,7 +493,7 @@ inventory)
 ;;
 quota)
   # Read-only and free, so it runs without --apply: does the region's SSD quota fit an install?
-  # The Substrate install fails on a project at default quota: its bundled Postgres claims a 500 GiB
+  # The Substrate install failed on the lab's new project at its quota: its bundled Postgres claims a 500 GiB
   # balanced disk and its four nodes' boot disks take 4 x 100 GB pd-balanced, all against the
   # region's SSD_TOTAL_GB (default 500 on the lab's project). The claim then sits Pending with
   # QUOTA_EXCEEDED and the installer times out, with the cluster already billing.
