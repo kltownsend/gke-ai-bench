@@ -4,7 +4,7 @@ The harness behind a Layer2C Labs project that asked one question: do Google's G
 coding agent a place to run that a platform team can trust, by default, and how much of that would the team
 otherwise build by hand?
 
-The results are on the project site, https://gke-ai-layer2c.web.app, with a "How it was tested" page for every
+The results are on the project site, https://gke-ai.layer2c.com/, with a "How it was tested" page for every
 claim. This repository is the instrument behind those pages: the probes, the drivers, the configurations and
 the cases, so you can run the same tests on your own Google Cloud project and get your own measurements, or
 point them at your own cluster. The lab's own run records are in `records/`, sanitized, with a hash of every

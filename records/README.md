@@ -1,6 +1,6 @@
 # Run records
 
-The run records behind the project site's test pages, https://gke-ai-layer2c.web.app/tests/, sanitized for
+The run records behind the project site's test pages at https://gke-ai.layer2c.com/, sanitized for
 publication. The rest of this repository is the instrument; this folder is what the lab's own runs produced,
 so you can recompute the site's numbers from them and compare your own runs to the lab's.
 
